@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Keep in sync with the version used to generate src/parser.c.
+env:
+  TREE_SITTER_CLI_VERSION: 0.26.10
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install tree-sitter CLI
+        run: npm install -g tree-sitter-cli@${{ env.TREE_SITTER_CLI_VERSION }}
+
+      - name: Verify generated parser is up to date
+        if: runner.os == 'Linux'
+        run: |
+          tree-sitter generate
+          git diff --exit-code -- src
+
+      - name: Compile scanner with strict warnings
+        if: runner.os != 'Windows'
+        run: cc -c src/scanner.c -Isrc -Wall -Wextra -Werror -o /dev/null
+
+      - name: Run corpus tests
+        run: tree-sitter test
+
+      - name: Check queries compile
+        shell: bash
+        run: |
+          for q in queries/*.scm; do
+            tree-sitter query "$q" examples/example.just > /dev/null
+          done
+
+      - name: Parse examples
+        shell: bash
+        run: tree-sitter parse examples/*.just --quiet
+
+      - name: Fuzz
+        if: runner.os == 'Linux'
+        run: tree-sitter fuzz
+
+  real-world:
+    name: Parse real-world justfiles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Pinned to the commit the grammar was validated against; bump
+      # deliberately when supporting new just syntax.
+      - uses: actions/checkout@v7
+        with:
+          repository: casey/just
+          ref: 0bd02b83863027667f40fa306a9d910e23673aef
+          path: real-world/just
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install tree-sitter CLI
+        run: npm install -g tree-sitter-cli@${{ env.TREE_SITTER_CLI_VERSION }}
+
+      - name: Parse casey/just justfiles
+        run: tree-sitter parse real-world/just/justfile real-world/just/examples/*.just --quiet

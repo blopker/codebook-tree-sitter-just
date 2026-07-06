@@ -51,3 +51,4 @@ zig-out/
 /scratch
 Package.resolved
 Cargo.lock
+uv.lock
