@@ -49,3 +49,4 @@ zig-out/
 
 # Project specific
 /scratch
+Package.resolved
