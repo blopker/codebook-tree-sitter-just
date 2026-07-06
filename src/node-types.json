@@ -237,7 +237,47 @@
         "required": true,
         "types": [
           {
-            "type": "_expression",
+            "type": "assert_expression",
+            "named": true
+          },
+          {
+            "type": "backtick",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "format_string",
+            "named": true
+          },
+          {
+            "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_expression",
+            "named": true
+          },
+          {
+            "type": "list",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
             "named": true
           }
         ]
@@ -598,6 +638,10 @@
         "required": false,
         "types": [
           {
+            "type": "assert_expression",
+            "named": true
+          },
+          {
             "type": "backtick",
             "named": true
           },
@@ -623,6 +667,10 @@
           },
           {
             "type": "string",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
             "named": true
           }
         ]
@@ -863,6 +911,10 @@
       "required": true,
       "types": [
         {
+          "type": "assert_expression",
+          "named": true
+        },
+        {
           "type": "backtick",
           "named": true
         },
@@ -888,6 +940,10 @@
         },
         {
           "type": "string",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
           "named": true
         }
       ]
@@ -921,7 +977,47 @@
         "required": true,
         "types": [
           {
-            "type": "_expression",
+            "type": "assert_expression",
+            "named": true
+          },
+          {
+            "type": "backtick",
+            "named": true
+          },
+          {
+            "type": "binary_expression",
+            "named": true
+          },
+          {
+            "type": "format_string",
+            "named": true
+          },
+          {
+            "type": "function_call",
+            "named": true
+          },
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "if_expression",
+            "named": true
+          },
+          {
+            "type": "list",
+            "named": true
+          },
+          {
+            "type": "parenthesized_expression",
+            "named": true
+          },
+          {
+            "type": "string",
+            "named": true
+          },
+          {
+            "type": "unary_expression",
             "named": true
           }
         ]
@@ -1198,6 +1294,10 @@
   },
   {
     "type": "unexport",
+    "named": false
+  },
+  {
+    "type": "x",
     "named": false
   },
   {

@@ -68,8 +68,7 @@ braces:
 blank lines inside and around bodies
 ================================================================================
 first:
-
-    echo after blank
+    echo one
 
     echo between blanks
 
@@ -90,6 +89,15 @@ second:
     (recipe_body
       (recipe_line
         (text)))))
+
+================================================================================
+blank line between header and body is an error, as in just
+:error
+================================================================================
+first:
+
+    echo not a body
+--------------------------------------------------------------------------------
 
 ================================================================================
 deeper indentation is text

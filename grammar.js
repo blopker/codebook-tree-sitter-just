@@ -25,15 +25,6 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
-const PREC = {
-  OR: 1, // ||
-  AND: 2, // &&
-  COMPARE: 3, // == != =~ !~
-  JOIN: 4, // + ++ /
-  UNARY: 5, // ! (and leading / at JOIN level)
-  CALL: 6,
-};
-
 // Word-shaped keywords that may also be used as names (just's keywords are
 // contextual; e.g. a recipe or variable may be named `alias` or `if`).
 const KEYWORDS = [
@@ -111,9 +102,6 @@ export default grammar({
   supertypes: ($) => [$._expression],
 
   conflicts: ($) => [
-    // Blank lines after a recipe header are shifted into the recipe when a
-    // body follows and reduced to top-level blank lines otherwise.
-    [$.recipe],
     // A leading keyword may equally be a name: `alias alias := x`,
     // `export: ...` (a recipe named export), `set shell` vs a recipe
     // named set, and so on. GLR resolves these within a token or two.
@@ -185,11 +173,16 @@ export default grammar({
       ),
 
     // import '?'? 'path'
+    //
+    // A detached `x` shell-expansion prefix (`import x 'path'`) is accepted
+    // here, matching parse_string_literal_in_state; in expression positions
+    // the x must be adjacent to the quote.
     import: ($) =>
       seq(
         repeat($.attributes),
         "import",
         optional("?"),
+        optional("x"),
         field("path", $.string),
         $._newline,
       ),
@@ -201,7 +194,7 @@ export default grammar({
         "mod",
         optional("?"),
         field("name", $._name),
-        optional(field("path", $.string)),
+        optional(seq(optional("x"), field("path", $.string))),
         $._newline,
       ),
 
@@ -222,17 +215,22 @@ export default grammar({
     boolean: (_) => choice("true", "false"),
 
     // name(param, ...) := expression   (user-defined function)
+    //
+    // Function parameters are bare names: no $ export marker and no
+    // defaults (parse_function_definition uses parse_name only).
     function_definition: ($) =>
       seq(
         repeat($.attributes),
         field("name", $.identifier),
         "(",
-        optional(commaSep1Trailing($.parameter)),
+        optional(commaSep1Trailing(alias($._function_parameter, $.parameter))),
         ")",
         ":=",
         field("body", $._expression),
         $._newline,
       ),
+
+    _function_parameter: ($) => field("name", $._name),
 
     // ------------------------------------------------------------------
     // Attributes: [private, group('ci'), doc: 'text', arg('x', long='xx')]
@@ -277,10 +275,10 @@ export default grammar({
         repeat($.dependency),
         optional(seq("&&", repeat1($.dependency))),
         $._newline,
-        // Blank lines may separate the header from the body; they belong to
-        // the recipe only when an indented body actually follows (the seq
-        // requires recipe_body, so this branch dies otherwise).
-        optional(seq(repeat($._newline), field("body", $.recipe_body))),
+        // The body must start on the line right after the header; just
+        // errors on an indented block after a blank line (parser.rs only
+        // consumes a body when Indent immediately follows the header Eol).
+        optional(field("body", $.recipe_body)),
       ),
 
     parameter: ($) =>
@@ -363,17 +361,82 @@ export default grammar({
     // Expressions
     // ------------------------------------------------------------------
 
+    // The expression levels mirror just's recursive-descent parser exactly
+    // (parser.rs parse_expression → parse_disjunct → parse_comparison →
+    // parse_conjunct → parse_value). Structure, not precedence annotations,
+    // enforces the rules just enforces: comparisons don't chain, and an
+    // if-expression can be compared but not concatenated from the left.
     _expression: ($) =>
+      choice($._disjunct, alias($._or_expression, $.binary_expression)),
+
+    // The prec(1) on the binary levels makes expressions greedy in the one
+    // place tree-sitter needs a nudge: space-separated dependency arguments,
+    // where `(build a / b)` is one argument, not `a` then `/ b`.
+    _or_expression: ($) =>
+      prec(
+        1,
+        seq(
+          field("left", $._disjunct),
+          field("operator", "||"),
+          field("right", $._expression),
+        ),
+      ),
+
+    _disjunct: ($) =>
+      choice($._comparison, alias($._and_expression, $.binary_expression)),
+
+    _and_expression: ($) =>
+      prec(
+        1,
+        seq(
+          field("left", $._comparison),
+          field("operator", "&&"),
+          field("right", $._disjunct),
+        ),
+      ),
+
+    _comparison: ($) =>
       choice(
-        $.binary_expression,
-        $.unary_expression,
+        $._conjunct,
+        alias($._comparison_expression, $.binary_expression),
+      ),
+
+    _comparison_expression: ($) =>
+      prec(
+        1,
+        seq(
+          field("left", $._conjunct),
+          field("operator", choice("==", "!=", "=~", "!~")),
+          field("right", $._conjunct),
+        ),
+      ),
+
+    _conjunct: ($) =>
+      choice(
         $.if_expression,
-        $.assert_expression,
+        alias($._slash_expression, $.unary_expression),
+        alias($._join_expression, $.binary_expression),
         $._value,
+      ),
+
+    // Leading slash: absolute path join, `/ "etc" / "fstab"`.
+    _slash_expression: ($) =>
+      prec(1, seq(field("operator", "/"), field("operand", $._conjunct))),
+
+    _join_expression: ($) =>
+      prec(
+        1,
+        seq(
+          field("left", $._value),
+          field("operator", choice("+", "++", "/")),
+          field("right", $._conjunct),
+        ),
       ),
 
     _value: ($) =>
       choice(
+        alias($._not_expression, $.unary_expression),
+        $.assert_expression,
         $.function_call,
         $.identifier,
         $.string,
@@ -383,44 +446,9 @@ export default grammar({
         $.parenthesized_expression,
       ),
 
-    binary_expression: ($) => {
-      /** @type {[Function, number, RuleOrLiteral][]} */
-      const table = [
-        [prec.right, PREC.OR, "||"],
-        [prec.right, PREC.AND, "&&"],
-        [prec.left, PREC.COMPARE, choice("==", "!=", "=~", "!~")],
-        [prec.right, PREC.JOIN, choice("+", "++", "/")],
-      ];
-      return choice(
-        ...table.map(([fn, p, operator]) =>
-          fn(
-            p,
-            seq(
-              field("left", $._expression),
-              field("operator", operator),
-              field("right", $._expression),
-            ),
-          ),
-        ),
-      );
-    },
-
-    unary_expression: ($) =>
-      choice(
-        // Logical not: binds to a single value.
-        prec(
-          PREC.UNARY,
-          seq(
-            field("operator", "!"),
-            field("operand", choice($._value, $.unary_expression)),
-          ),
-        ),
-        // Leading slash: absolute path join, `/ "etc" / "fstab"`.
-        prec.right(
-          PREC.JOIN,
-          seq(field("operator", "/"), field("operand", $._expression)),
-        ),
-      ),
+    // Logical not: binds to a single value (parse_value handles Bang).
+    _not_expression: ($) =>
+      seq(field("operator", "!"), field("operand", $._value)),
 
     if_expression: ($) =>
       seq(
@@ -449,9 +477,12 @@ export default grammar({
         ")",
       ),
 
+    // An identifier followed by ( is always a call, even with whitespace
+    // between (just's parser is token-based and whitespace-blind here);
+    // this matters for space-separated dependency arguments.
     function_call: ($) =>
       prec(
-        PREC.CALL,
+        1,
         seq(
           field("name", $.identifier),
           "(",

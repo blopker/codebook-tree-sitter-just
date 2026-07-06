@@ -29,9 +29,10 @@ Everything just at master parses, including the parts other grammars miss:
   inside `()`, `[]`, `{}`, and `{{ }}` (multi-line lists, multi-line
   interpolations), and `\`-continuations work everywhere else.
 - Recipe bodies: indentation-based, with `@`/`-`/`@-`/`-@` line prefixes,
-  the `{{{{` literal-brace escape, blank lines (including between the
-  header and the body), shebang lines with a `(language)` node for
-  injections, and bodies that end at EOF without a newline.
+  the `{{{{` literal-brace escape, blank lines inside bodies (a blank line
+  between header and body is an error, exactly as in just), shebang lines
+  with a `(language)` node for injections, and bodies that end at EOF
+  without a newline.
 
 Because settings and attributes are parsed generically (any identifier,
 values as expressions), new settings and attributes added to just do not

@@ -335,17 +335,16 @@ static bool scan(Scanner *s, TSLexer *lexer, const bool *valid) {
       lexer->get_column(lexer) == 0) {
     char buf[MAX_INDENT];
     uint32_t len = 0;
-    bool overflow = false;
     while (is_hspace(lexer->lookahead)) {
+      // Indents deeper than MAX_INDENT are clamped: the recorded prefix is
+      // the body indent and surplus whitespace on later lines becomes text.
       if (len < MAX_INDENT) {
         buf[len++] = (char)lexer->lookahead;
-      } else {
-        overflow = true;
       }
       skip_char(lexer);
     }
     bool blank = lexer->lookahead == '\n' || lexer->lookahead == '\r';
-    if (!blank && !lexer->eof(lexer) && len > 0 && !overflow) {
+    if (!blank && !lexer->eof(lexer) && len > 0) {
       memcpy(s->indent, buf, len);
       s->indent_len = (uint8_t)len;
       s->in_body = true;
