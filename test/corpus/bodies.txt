@@ -1,0 +1,258 @@
+================================================================================
+interpolation in body
+================================================================================
+greet:
+    echo "hi {{ name }} and {{ other }}"
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text)
+        (interpolation
+          (identifier))
+        (text)
+        (interpolation
+          (identifier))
+        (text)))))
+
+================================================================================
+line prefixes
+================================================================================
+build:
+    @echo quiet
+    -rm might-fail
+    @-both ways
+    -@other order
+    --flag is a prefix then text
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (line_prefix)
+        (text))
+      (recipe_line
+        (line_prefix)
+        (text))
+      (recipe_line
+        (line_prefix)
+        (text))
+      (recipe_line
+        (line_prefix)
+        (text))
+      (recipe_line
+        (line_prefix)
+        (text)))))
+
+================================================================================
+brace escape in body
+================================================================================
+braces:
+    echo 'I {{{{LOVE}} curly braces!'
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text)
+        (text)))))
+
+================================================================================
+blank lines inside and around bodies
+================================================================================
+first:
+
+    echo after blank
+
+    echo between blanks
+
+second:
+    echo two
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text))
+      (recipe_line
+        (text))))
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text)))))
+
+================================================================================
+deeper indentation is text
+================================================================================
+loop:
+    for x in 1 2 3; do
+        echo $x
+    done
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text))
+      (recipe_line
+        (text))
+      (recipe_line
+        (text)))))
+
+================================================================================
+tab indentation
+================================================================================
+build:
+	echo tabs
+	echo more
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text))
+      (recipe_line
+        (text)))))
+
+================================================================================
+shebang body
+================================================================================
+script:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo hi
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (shebang
+        (language))
+      (recipe_line
+        (text))
+      (recipe_line
+        (text)))))
+
+================================================================================
+shebang without env
+================================================================================
+script:
+    #!/bin/sh
+    echo hi
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (shebang
+        (language))
+      (recipe_line
+        (text)))))
+
+================================================================================
+hash inside body is text
+================================================================================
+thing:
+    # this is passed to the shell
+    echo done
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text))
+      (recipe_line
+        (text)))))
+
+================================================================================
+multi-line interpolation
+================================================================================
+thing:
+    echo {{
+      "a" +
+      "b"
+    }} after
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text)
+        (interpolation
+          (binary_expression
+            (string
+              (string_content))
+            (string
+              (string_content))))
+        (text)))))
+
+================================================================================
+interpolation at line start
+================================================================================
+thing:
+    {{ cmd }} --flag
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (interpolation
+          (identifier))
+        (text)))))
+
+================================================================================
+body at end of file without newline
+================================================================================
+thing:
+    echo no trailing newline
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text)))))
+
+================================================================================
+consecutive recipes
+================================================================================
+one:
+    echo one
+two:
+    echo two
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text))))
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text)))))

@@ -1,0 +1,231 @@
+================================================================================
+minimal recipe
+================================================================================
+build:
+    cargo build
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text)))))
+
+================================================================================
+quiet recipe
+================================================================================
+@build:
+    cargo build
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text)))))
+
+================================================================================
+parameters, defaults, variadics
+================================================================================
+run target $env_var="dev" +args:
+    echo {{target}}
+
+watch *flags=('-w' + 'x'):
+    echo {{flags}}
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (parameter
+      (identifier))
+    (parameter
+      (identifier)
+      (string
+        (string_content)))
+    (variadic_parameter
+      (parameter
+        (identifier)))
+    (recipe_body
+      (recipe_line
+        (text)
+        (interpolation
+          (identifier)))))
+  (recipe
+    (identifier)
+    (variadic_parameter
+      (parameter
+        (identifier)
+        (parenthesized_expression
+          (binary_expression
+            (string
+              (string_content))
+            (string
+              (string_content))))))
+    (recipe_body
+      (recipe_line
+        (text)
+        (interpolation
+          (identifier))))))
+
+================================================================================
+dependencies
+================================================================================
+all: build test (bench "quick") sub::mod::task && (deploy target) cleanup
+    echo done
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (dependency
+      (namepath
+        (identifier)))
+    (dependency
+      (namepath
+        (identifier)))
+    (dependency
+      (namepath
+        (identifier))
+      (string
+        (string_content)))
+    (dependency
+      (namepath
+        (identifier)
+        (identifier)
+        (identifier)))
+    (dependency
+      (namepath
+        (identifier))
+      (identifier))
+    (dependency
+      (namepath
+        (identifier)))
+    (recipe_body
+      (recipe_line
+        (text)))))
+
+================================================================================
+subsequent-only dependencies
+================================================================================
+thing: && after
+    echo mid
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (dependency
+      (namepath
+        (identifier)))
+    (recipe_body
+      (recipe_line
+        (text)))))
+
+================================================================================
+mapped dependency with starred argument
+================================================================================
+foo: *(bar *args)
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (dependency
+      (namepath
+        (identifier))
+      (starred_argument
+        (identifier)))))
+
+================================================================================
+attributes
+================================================================================
+[no-cd]
+[group('ci'), private]
+[doc: 'does things']
+[arg('level', short='l', value='LEVEL')]
+[linux, macos]
+thing:
+    echo hi
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (attributes
+      (attribute
+        (identifier)))
+    (attributes
+      (attribute
+        (identifier)
+        (string
+          (string_content)))
+      (attribute
+        (identifier)))
+    (attributes
+      (attribute
+        (identifier)
+        (string
+          (string_content))))
+    (attributes
+      (attribute
+        (identifier)
+        (string
+          (string_content))
+        (keyword_argument
+          (identifier)
+          (string
+            (string_content)))
+        (keyword_argument
+          (identifier)
+          (string
+            (string_content)))))
+    (attributes
+      (attribute
+        (identifier))
+      (attribute
+        (identifier)))
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text)))))
+
+================================================================================
+header comment before body
+================================================================================
+build: deps # builds it
+    cargo build
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (dependency
+      (namepath
+        (identifier)))
+    (comment)
+    (recipe_body
+      (recipe_line
+        (text)))))
+
+================================================================================
+multi-line header via continuation
+================================================================================
+build: dep1 \
+       dep2
+    echo ok
+--------------------------------------------------------------------------------
+
+(source_file
+  (recipe
+    (identifier)
+    (dependency
+      (namepath
+        (identifier)))
+    (dependency
+      (namepath
+        (identifier)))
+    (recipe_body
+      (recipe_line
+        (text)))))

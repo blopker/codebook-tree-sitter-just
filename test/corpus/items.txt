@@ -1,0 +1,230 @@
+================================================================================
+comments and blank lines
+================================================================================
+# a comment
+
+# another
+x := "y" # trailing
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (comment)
+  (assignment
+    (identifier)
+    (string
+      (string_content))
+    (comment)))
+
+================================================================================
+assignment
+================================================================================
+foo := "bar"
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (string
+      (string_content))))
+
+================================================================================
+export and eager assignments
+================================================================================
+export FOO := "bar"
+eager NOW := `date`
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (string
+      (string_content)))
+  (assignment
+    (identifier)
+    (backtick
+      (command_content))))
+
+================================================================================
+unexport
+================================================================================
+unexport FOO
+--------------------------------------------------------------------------------
+
+(source_file
+  (unexport
+    (identifier)))
+
+================================================================================
+alias
+================================================================================
+alias b := build
+alias c := sub::module::recipe
+--------------------------------------------------------------------------------
+
+(source_file
+  (alias
+    (identifier)
+    (namepath
+      (identifier)))
+  (alias
+    (identifier)
+    (namepath
+      (identifier)
+      (identifier)
+      (identifier))))
+
+================================================================================
+alias with attribute
+================================================================================
+[private]
+alias b := build
+--------------------------------------------------------------------------------
+
+(source_file
+  (alias
+    (attributes
+      (attribute
+        (identifier)))
+    (identifier)
+    (namepath
+      (identifier))))
+
+================================================================================
+imports
+================================================================================
+import 'foo.just'
+import? 'bar.just'
+import x'~/dir.just'
+--------------------------------------------------------------------------------
+
+(source_file
+  (import
+    (string
+      (string_content)))
+  (import
+    (string
+      (string_content)))
+  (import
+    (string
+      (string_content))))
+
+================================================================================
+modules
+================================================================================
+mod foo
+mod? bar
+mod baz 'path/to.just'
+--------------------------------------------------------------------------------
+
+(source_file
+  (module
+    (identifier))
+  (module
+    (identifier))
+  (module
+    (identifier)
+    (string
+      (string_content))))
+
+================================================================================
+settings
+================================================================================
+set dotenv-load
+set export := false
+set shell := ["bash", "-uc"]
+set tempdir := "/tmp"
+set unknown-future-setting := "ok"
+--------------------------------------------------------------------------------
+
+(source_file
+  (setting
+    (identifier))
+  (setting
+    (identifier)
+    (boolean))
+  (setting
+    (identifier)
+    (list
+      (string
+        (string_content))
+      (string
+        (string_content))))
+  (setting
+    (identifier)
+    (string
+      (string_content)))
+  (setting
+    (identifier)
+    (string
+      (string_content))))
+
+================================================================================
+function definition
+================================================================================
+double(x) := x + x
+pi() := "3.14"
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_definition
+    (identifier)
+    (parameter
+      (identifier))
+    (binary_expression
+      (identifier)
+      (identifier)))
+  (function_definition
+    (identifier)
+    (string
+      (string_content))))
+
+================================================================================
+keywords as names
+================================================================================
+alias set := build
+export := "assignment named export"
+if := "variable named if"
+set: dep
+    echo recipe named set
+--------------------------------------------------------------------------------
+
+(source_file
+  (alias
+    (identifier)
+    (namepath
+      (identifier)))
+  (assignment
+    (identifier)
+    (string
+      (string_content)))
+  (assignment
+    (identifier)
+    (string
+      (string_content)))
+  (recipe
+    (identifier)
+    (dependency
+      (namepath
+        (identifier)))
+    (recipe_body
+      (recipe_line
+        (text)))))
+
+================================================================================
+file shebang
+================================================================================
+#!/usr/bin/env -S just --justfile
+
+hello:
+    echo hi
+--------------------------------------------------------------------------------
+
+(source_file
+  (shebang
+    (language))
+  (recipe
+    (identifier)
+    (recipe_body
+      (recipe_line
+        (text)))))

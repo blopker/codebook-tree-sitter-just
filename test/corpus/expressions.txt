@@ -1,0 +1,297 @@
+================================================================================
+operators and precedence
+================================================================================
+a := b || c && d == e + f / g ++ h
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (binary_expression
+      (identifier)
+      (binary_expression
+        (identifier)
+        (binary_expression
+          (identifier)
+          (binary_expression
+            (identifier)
+            (binary_expression
+              (identifier)
+              (binary_expression
+                (identifier)
+                (identifier)))))))))
+
+================================================================================
+comparison operators
+================================================================================
+a := b == c
+d := e != f
+g := h =~ 'regex'
+i := j !~ 'regex'
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (binary_expression
+      (identifier)
+      (identifier)))
+  (assignment
+    (identifier)
+    (binary_expression
+      (identifier)
+      (identifier)))
+  (assignment
+    (identifier)
+    (binary_expression
+      (identifier)
+      (string
+        (string_content))))
+  (assignment
+    (identifier)
+    (binary_expression
+      (identifier)
+      (string
+        (string_content)))))
+
+================================================================================
+unary operators
+================================================================================
+a := !b
+b := / "etc" / "fstab"
+c := !!d
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (unary_expression
+      (identifier)))
+  (assignment
+    (identifier)
+    (unary_expression
+      (binary_expression
+        (string
+          (string_content))
+        (string
+          (string_content)))))
+  (assignment
+    (identifier)
+    (unary_expression
+      (unary_expression
+        (identifier)))))
+
+================================================================================
+if expression
+================================================================================
+a := if b == "x" { "yes" } else { "no" }
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (if_expression
+      (binary_expression
+        (identifier)
+        (string
+          (string_content)))
+      (string
+        (string_content))
+      (string
+        (string_content)))))
+
+================================================================================
+if else-if chain
+================================================================================
+a := if b { "1" } else if c { "2" } else { "3" }
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (if_expression
+      (identifier)
+      (string
+        (string_content))
+      (if_expression
+        (identifier)
+        (string
+          (string_content))
+        (string
+          (string_content))))))
+
+================================================================================
+if without else
+================================================================================
+a := if b =~ 'x' { "yes" }
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (if_expression
+      (binary_expression
+        (identifier)
+        (string
+          (string_content)))
+      (string
+        (string_content)))))
+
+================================================================================
+assert expression
+================================================================================
+a := assert(b == "x", "message")
+c := assert(d != "y")
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (assert_expression
+      (binary_expression
+        (identifier)
+        (string
+          (string_content)))
+      (string
+        (string_content))))
+  (assignment
+    (identifier)
+    (assert_expression
+      (binary_expression
+        (identifier)
+        (string
+          (string_content))))))
+
+================================================================================
+function calls
+================================================================================
+a := env("HOME")
+b := arch()
+c := join(a, b, "c",)
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (function_call
+      (identifier)
+      (arguments
+        (string
+          (string_content)))))
+  (assignment
+    (identifier)
+    (function_call
+      (identifier)))
+  (assignment
+    (identifier)
+    (function_call
+      (identifier)
+      (arguments
+        (identifier)
+        (identifier)
+        (string
+          (string_content))))))
+
+================================================================================
+grouping and lists
+================================================================================
+a := ("x" + "y")
+b := ["one", "two",]
+c := []
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (parenthesized_expression
+      (binary_expression
+        (string
+          (string_content))
+        (string
+          (string_content)))))
+  (assignment
+    (identifier)
+    (list
+      (string
+        (string_content))
+      (string
+        (string_content))))
+  (assignment
+    (identifier)
+    (list)))
+
+================================================================================
+multi-line expressions inside delimiters
+================================================================================
+a := [
+  "one",
+  "two",
+]
+b := (
+  "x"
+  + "y"
+)
+c := run(
+  "arg",
+)
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (list
+      (string
+        (string_content))
+      (string
+        (string_content))))
+  (assignment
+    (identifier)
+    (parenthesized_expression
+      (binary_expression
+        (string
+          (string_content))
+        (string
+          (string_content)))))
+  (assignment
+    (identifier)
+    (function_call
+      (identifier)
+      (arguments
+        (string
+          (string_content))))))
+
+================================================================================
+backslash line continuation
+================================================================================
+a := "one" + \
+  "two"
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (binary_expression
+      (string
+        (string_content))
+      (string
+        (string_content)))))
+
+================================================================================
+backticks
+================================================================================
+a := `uname -a`
+b := ```
+  multi
+  line
+```
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (backtick
+      (command_content)))
+  (assignment
+    (identifier)
+    (backtick
+      (command_content))))

@@ -10,13 +10,15 @@
         "just"
       ],
       "injection-regex": "^just$",
-      "class-name": "TreeSitterJust"
+      "class-name": "TreeSitterJust",
+      "highlights": "queries/highlights.scm",
+      "injections": "queries/injections.scm"
     }
   ],
   "metadata": {
     "version": "0.1.0",
     "license": "MIT",
-    "description": "Tree Sitter Grammar for Justfiles",
+    "description": "Tree-sitter grammar for justfiles",
     "authors": [
       {
         "name": "Bo",
@@ -24,7 +26,7 @@
       }
     ],
     "links": {
-      "repository": "https://github.com/tree-sitter/tree-sitter-just",
+      "repository": "https://github.com/blopker/codebook-tree-sitter-just",
       "funding": ""
     }
   },

@@ -1,0 +1,224 @@
+================================================================================
+raw strings
+================================================================================
+a := 'plain'
+b := ''
+c := 'multi
+line'
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (string
+      (string_content)))
+  (assignment
+    (identifier)
+    (string))
+  (assignment
+    (identifier)
+    (string
+      (string_content))))
+
+================================================================================
+raw indented strings
+================================================================================
+a := '''
+  has 'quotes' and ''pairs''
+  lines
+'''
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (string
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content))))
+
+================================================================================
+cooked strings and escapes
+================================================================================
+a := "plain"
+b := "tab\there \u{1F600} quote\" backslash\\"
+c := "line\
+continued"
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (string
+      (string_content)))
+  (assignment
+    (identifier)
+    (string
+      (string_content)
+      (escape_sequence)
+      (string_content)
+      (escape_sequence)
+      (string_content)
+      (escape_sequence)
+      (string_content)
+      (escape_sequence)))
+  (assignment
+    (identifier)
+    (string
+      (string_content)
+      (escape_sequence)
+      (string_content))))
+
+================================================================================
+cooked indented strings
+================================================================================
+a := """
+  has "quotes" and ""pairs""
+  and \t escapes
+"""
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (string
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (string_content)
+      (escape_sequence)
+      (string_content))))
+
+================================================================================
+shell-expanded strings
+================================================================================
+a := x'~/$HOME'
+b := x"$VAR"
+c := x'''
+  $HOME
+'''
+d := x"""
+  $VAR
+"""
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (string
+      (string_content)))
+  (assignment
+    (identifier)
+    (string
+      (string_content)))
+  (assignment
+    (identifier)
+    (string
+      (string_content)))
+  (assignment
+    (identifier)
+    (string
+      (string_content))))
+
+================================================================================
+x is still an ordinary identifier
+================================================================================
+a := x + 'y'
+b := x
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (binary_expression
+      (identifier)
+      (string
+        (string_content))))
+  (assignment
+    (identifier)
+    (identifier)))
+
+================================================================================
+format strings
+================================================================================
+a := f"hello {{ name }}!"
+b := f'raw {{ name }} no \escapes'
+c := f"""
+  multi {{ line }} body
+"""
+d := f'''only text'''
+e := f"{{ lead }} and {{ trail }}"
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (format_string
+      (string_content)
+      (interpolation
+        (identifier))
+      (string_content)))
+  (assignment
+    (identifier)
+    (format_string
+      (string_content)
+      (interpolation
+        (identifier))
+      (string_content)))
+  (assignment
+    (identifier)
+    (format_string
+      (string_content)
+      (interpolation
+        (identifier))
+      (string_content)))
+  (assignment
+    (identifier)
+    (format_string
+      (string_content)))
+  (assignment
+    (identifier)
+    (format_string
+      (interpolation
+        (identifier))
+      (string_content)
+      (interpolation
+        (identifier)))))
+
+================================================================================
+format string with literal braces
+================================================================================
+a := f"escaped {{{{ literal"
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (format_string
+      (string_content)
+      (string_content))))
+
+================================================================================
+f is still an ordinary identifier
+================================================================================
+a := f + 'y'
+--------------------------------------------------------------------------------
+
+(source_file
+  (assignment
+    (identifier)
+    (binary_expression
+      (identifier)
+      (string
+        (string_content)))))
