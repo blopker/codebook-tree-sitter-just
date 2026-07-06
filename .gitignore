@@ -50,3 +50,4 @@ zig-out/
 # Project specific
 /scratch
 Package.resolved
+Cargo.lock
