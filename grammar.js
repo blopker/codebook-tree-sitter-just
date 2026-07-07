@@ -1,6 +1,6 @@
 /**
  * @file Tree-sitter grammar for justfiles
- * @author Bo Lopker <blopker@23.works>
+ * @author Bo
  * @license MIT
  * @see {@link https://github.com/casey/just/blob/master/GRAMMAR.md}
  *
@@ -165,12 +165,7 @@ export default grammar({
 
     // unexport name
     unexport: ($) =>
-      seq(
-        repeat($.attributes),
-        "unexport",
-        field("name", $._name),
-        $._newline,
-      ),
+      seq(repeat($.attributes), "unexport", field("name", $._name), $._newline),
 
     // import '?'? 'path'
     //
@@ -254,11 +249,7 @@ export default grammar({
       choice(field("argument", $._expression), $.keyword_argument),
 
     keyword_argument: ($) =>
-      seq(
-        field("name", $.identifier),
-        "=",
-        field("value", $._expression),
-      ),
+      seq(field("name", $.identifier), "=", field("value", $._expression)),
 
     // ------------------------------------------------------------------
     // Recipes
@@ -396,10 +387,7 @@ export default grammar({
       ),
 
     _comparison: ($) =>
-      choice(
-        $._conjunct,
-        alias($._comparison_expression, $.binary_expression),
-      ),
+      choice($._conjunct, alias($._comparison_expression, $.binary_expression)),
 
     _comparison_expression: ($) =>
       prec(
@@ -508,9 +496,7 @@ export default grammar({
       choice(
         seq(
           choice("'", "x'"),
-          optional(
-            alias(token.immediate(prec(1, /[^']+/)), $.string_content),
-          ),
+          optional(alias(token.immediate(prec(1, /[^']+/)), $.string_content)),
           "'",
         ),
         seq(
@@ -602,9 +588,7 @@ export default grammar({
       choice(
         seq(
           "`",
-          optional(
-            alias(token.immediate(prec(1, /[^`]+/)), $.command_content),
-          ),
+          optional(alias(token.immediate(prec(1, /[^`]+/)), $.command_content)),
           "`",
         ),
         seq(
