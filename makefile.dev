@@ -5,7 +5,7 @@
 
 TS ?= tree-sitter
 
-.PHONY: help gen check lint parse fuzz bump release
+.PHONY: help gen check verify lint parse fuzz bump release
 
 help:
 	@echo "Development targets:"
@@ -24,6 +24,9 @@ gen:
 
 check: gen
 	@git diff --quiet -- src || { echo "error: src/ is stale; commit the regenerated parser"; exit 1; }
+	$(MAKE) verify
+
+verify:
 	$(TS) test
 	$(MAKE) lint parse
 
@@ -51,9 +54,9 @@ release:
 	@test -n "$(VERSION)" || { echo "usage: make release VERSION=x.y.z"; exit 1; }
 	@git diff --quiet && git diff --cached --quiet \
 		|| { echo "error: working tree is not clean:"; git status --short; exit 1; }
-	$(MAKE) check
 	$(TS) version $(VERSION)
-	@git add Cargo.toml CMakeLists.txt Makefile package.json pyproject.toml tree-sitter.json
+	$(MAKE) gen verify
+	@git add Cargo.toml CMakeLists.txt Makefile package.json pyproject.toml tree-sitter.json src
 	@if git diff --cached --quiet; then \
 		echo "manifests already at $(VERSION); tagging only"; \
 	else \
