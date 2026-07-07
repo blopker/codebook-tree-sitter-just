@@ -1,6 +1,6 @@
 LANGUAGE_NAME := tree-sitter-just
 HOMEPAGE_URL := https://github.com/blopker/codebook-tree-sitter-just
-VERSION := 0.1.1
+VERSION := 0.1.2
 DESCRIPTION := Tree Sitter Grammar for Justfiles
 
 # repository

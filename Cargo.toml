@@ -1,7 +1,7 @@
 [package]
 name = "codebook-tree-sitter-just"
 description = "Tree-sitter grammar for justfiles"
-version = "0.1.1"
+version = "0.1.2"
 authors = ["Bo"]
 license = "MIT"
 readme = "README.md"
