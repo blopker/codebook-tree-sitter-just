@@ -57,5 +57,22 @@ break the grammar; they are semantic concerns, not parse errors.
 tree-sitter generate
 tree-sitter build
 tree-sitter test
-tree-sitter parse examples.just
+tree-sitter parse examples/example.just
+```
+
+`make help` lists the dev targets (`make check` runs everything CI runs).
+
+## Release
+
+One-time setup: add a `CARGO_REGISTRY_TOKEN` secret to the GitHub repo
+(a crates.io API token with publish scope).
+
+From a clean, up-to-date `main`:
+
+```sh
+make release VERSION=x.y.z   # runs checks, syncs the version across all
+                             # manifests, commits, and tags vx.y.z
+git push origin main --tags  # the tag triggers the Release workflow,
+                             # which re-runs tests and publishes
+                             # codebook-tree-sitter-just to crates.io
 ```
