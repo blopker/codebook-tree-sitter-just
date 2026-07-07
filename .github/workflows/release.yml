@@ -26,7 +26,10 @@ jobs:
 
       - name: Verify tag matches crate version
         run: |
-          version="$(cargo pkgid | cut -d'#' -f2)"
+          set -euo pipefail
+          # cargo pkgid needs a Cargo.lock, which isn't committed;
+          # cargo metadata --no-deps works without one.
+          version="$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')"
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "tag $GITHUB_REF_NAME does not match crate version $version"
             exit 1
