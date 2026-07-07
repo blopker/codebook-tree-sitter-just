@@ -44,11 +44,21 @@ bump:
 # publish workflow) is left to you:
 #
 #   git push origin main --tags
-release: check bump
-	@git diff --quiet --exit-code -- ':!Cargo.toml' ':!Cargo.lock' ':!package.json' ':!pyproject.toml' ':!Makefile' ':!CMakeLists.txt' ':!tree-sitter.json' \
-		|| { echo "error: working tree has unrelated changes; commit or stash them first"; exit 1; }
-	git add Cargo.toml Cargo.lock package.json pyproject.toml Makefile CMakeLists.txt tree-sitter.json 2>/dev/null; true
-	git commit -m "Release v$(VERSION)"
+#
+# Guards run before anything is modified. If the version was already bumped
+# in an earlier attempt, the commit is skipped and the tag is still created.
+release:
+	@test -n "$(VERSION)" || { echo "usage: make release VERSION=x.y.z"; exit 1; }
+	@git diff --quiet && git diff --cached --quiet \
+		|| { echo "error: working tree is not clean:"; git status --short; exit 1; }
+	$(MAKE) check
+	$(TS) version $(VERSION)
+	@git add Cargo.toml CMakeLists.txt Makefile package.json pyproject.toml tree-sitter.json
+	@if git diff --cached --quiet; then \
+		echo "manifests already at $(VERSION); tagging only"; \
+	else \
+		git commit -m "Release v$(VERSION)"; \
+	fi
 	git tag -a "v$(VERSION)" -m "v$(VERSION)"
 	@echo
 	@echo "Tagged v$(VERSION). To publish, run: git push origin main --tags"
